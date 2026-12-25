@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>爸妈的拿手菜 · 在线点单</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+    body {
+      background: #fdf8f3;
+      min-height: 100vh;
+      padding: 1.5rem 1rem;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      max-width: 1100px;
+      width: 100%;
+      background: #fff;
+      border-radius: 32px;
+      box-shadow: 0 20px 40px -15px rgba(180, 120, 80, 0.15);
+      overflow: hidden;
+    }
+    header {
+      padding: 2rem 2rem 1.5rem;
+      background: linear-gradient(135deg, #fff6ed 0%, #ffffff 100%);
+      border-bottom: 1px solid #f5e6d8;
+      text-align: center;
+    }
+    h1 {
+      font-size: 2rem;
+      color: #6b4423;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    h1 .emoji { font-size: 2.2rem; }
+    .subhead {
+      color: #a8896b;
+      margin-top: 0.5rem;
+      font-size: 1rem;
+    }
+    .order-layout {
+      display: flex;
+      flex-wrap: wrap;
+      padding: 2rem;
+      gap: 2rem;
+    }
+    .menu-section { flex: 2; min-width: 300px; }
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #6b4423;
+      margin-bottom: 1.2rem;
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 1rem;
+    }
+    .menu-item {
+      background: #fffaf5;
+      border: 1px solid #f5e6d8;
+      border-radius: 20px;
+      padding: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+    }
+    .menu-item:hover {
+      border-color: #e8b88a;
+      background: #fff3e6;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 16px -8px rgba(180, 120, 80, 0.2);
+    }
+    .item-emoji {
+      font-size: 2.8rem;
+      text-align: center;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+    .item-name {
+      font-weight: 600;
+      color: #4a3222;
+      font-size: 1rem;
+      margin-bottom: 0.2rem;
+    }
+    .item-desc {
+      font-size: 0.78rem;
+      color: #a8896b;
+      margin-bottom: 0.7rem;
+      line-height: 1.3;
+      flex-grow: 1;
+    }
+    .item-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .item-price {
+      font-weight: 700;
+      color: #d97b3a;
+      font-size: 1.05rem;
+    }
+    .add-btn {
+      background: #fff;
+      border: 1.5px solid #d97b3a;
+      color: #d97b3a;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .add-btn:hover { background: #d97b3a; color: white; }
+    .cart-section {
+      flex: 1;
+      min-width: 280px;
+      background: #fffaf5;
+      border: 1px solid #f5e6d8;
+      border-radius: 24px;
+      padding: 1.5rem 1.2rem;
+      height: fit-content;
+    }
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .cart-header h2 {
+      font-size: 1.15rem;
+      color: #6b4423;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .cart-count {
+      background: #d97b3a;
+      color: #fff;
+      border-radius: 40px;
+      font-size: 0.75rem;
+      padding: 0.1rem 0.55rem;
+      font-weight: 500;
+    }
+    .clear-cart {
+      background: none;
+      border: none;
+      color: #c0a88f;
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-decoration: underline dotted;
+    }
+    .clear-cart:hover { color: #d97b3a; }
+    .cart-items {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      margin-bottom: 1rem;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      border-radius: 14px;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid #f5e6d8;
+    }
+    .cart-item-info { flex: 1; }
+    .cart-item-name { font-weight: 600; color: #4a3222; font-size: 0.9rem; }
+    .cart-item-price { color: #d97b3a; font-size: 0.82rem; font-weight: 600; margin-top: 0.1rem; }
+    .cart-controls { display: flex; align-items: center; gap: 0.4rem; }
+    .qty-btn {
+      background: #f5e6d8;
+      border: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+      color: #6b4423;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qty-btn:hover { background: #d97b3a; color: white; }
+    .qty-num { min-width: 20px; text-align: center; font-weight: 500; color: #4a3222; }
+    .remove-btn {
+      background: none;
+      border: none;
+      font-size: 1rem;
+      color: #c0a88f;
+      cursor: pointer;
+      padding-left: 0.3rem;
+    }
+    .remove-btn:hover { color: #d97b3a; }
+    .empty-cart {
+      text-align: center;
+      color: #c0a88f;
+      padding: 1.5rem 0;
+      font-style: italic;
+      font-size: 0.9rem;
+    }
+    .cart-total {
+      border-top: 1px dashed #e8d5c0;
+      padding-top: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      color: #6b4423;
+      margin-bottom: 1rem;
+    }
+    .total-amount {
+      color: #d97b3a;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+    .customer-info {
+      margin-bottom: 1rem;
+    }
+    .customer-info label {
+      display: block;
+      font-size: 0.85rem;
+      color: #8b6a4a;
+      margin-bottom: 0.4rem;
+      font-weight: 500;
+    }
+    .customer-info input, .customer-info textarea {
+      width: 100%;
+      padding: 0.6rem 0.8rem;
+      border: 1px solid #f0ddc8;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #fff;
+      color: #4a3222;
+      resize: vertical;
+    }
+    .customer-info input:focus, .customer-info textarea:focus {
+      outline: none;
+      border-color: #d97b3a;
+    }
+    .checkout-btn {
+      background: #d97b3a;
+      border: none;
+      padding: 0.9rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 1rem;
+      color: white;
+      width: 100%;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 6px 15px -5px rgba(217, 123, 58, 0.4);
+    }
+    .checkout-btn:hover:not(:disabled) {
+      background: #c26a2c;
+      transform: translateY(-1px);
+    }
+    .checkout-btn:disabled {
+      background: #d9c8b8;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .feedback {
+      margin-top: 0.8rem;
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 0.7rem;
+      border-radius: 12px;
+      display: none;
+    }
+    .feedback.success {
+      display: block;
+      background: #e8f5e9;
+      color: #2e7d32;
+      border: 1px solid #a5d6a7;
+    }
+    .feedback.error {
+      display: block;
+      background: #ffebee;
+      color: #c62828;
+      border: 1px solid #ef9a9a;
+    }
+    .loading {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid #fff;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 0.4rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 700px) {
+      body { padding: 1rem 0.5rem; }
+      .order-layout { padding: 1.2rem; gap: 1.2rem; }
+      header { padding: 1.5rem 1rem 1rem; }
+      h1 { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1><span class="emoji">🍲</span> 爸妈的拿手菜</h1>
+      <div class="subhead">点好菜，厨师马上收到通知 👨‍🍳</div>
+    </header>
+
+    <div class="order-layout">
+      <div class="menu-section">
+        <div class="section-title">📋 今日菜单</div>
+        <div class="menu-grid" id="menuGrid"></div>
+      </div>
+
+      <div class="cart-section">
+        <div class="cart-header">
+          <h2>🛒 我的点单 <span class="cart-count" id="cartCount">0</span></h2>
+          <button class="clear-cart" id="clearCartBtn">清空</button>
+        </div>
+
+        <div class="cart-items" id="cartItems">
+          <div class="empty-cart">还没有点菜哦～</div>
+        </div>
+
+        <div class="cart-total">
+          <span>合计</span>
+          <span class="total-amount" id="cartTotal">¥0</span>
+        </div>
+
+        <div class="customer-info">
+          <label for="customerName">你的称呼</label>
+          <input type="text" id="customerName" placeholder="">
+          <label for="customerNote" style="margin-top:0.7rem;">备注（选填）</label>
+          <textarea id="customerNote" rows="2" placeholder="比如：少放辣、晚上6点吃、米饭多来点..."></textarea>
+        </div>
+
+        <button class="checkout-btn" id="checkoutBtn" disabled>下单，通知爸爸</button>
+        <div class="feedback" id="feedback"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========== 配置区域：请修改这里 ==========
+
+const CONFIG = {
+  // 部署后把这里改成你的 Vercel 地址，例如：
+  // 'https://family-order-xxx.vercel.app/api/order'
+  API_URL: '/api/order'
+};
+
+    // ========== 菜品数据：修改成爸妈的拿手菜 ==========
+    const MENU = [
+      { id: 'd1', name: '红烧肉', desc: '爸爸的招牌，肥而不腻', price: 0, emoji: '🍖' },
+      { id: 'd2', name: '番茄炒蛋', desc: '妈妈的经典家常菜', price: 0, emoji: '🍳' },
+      { id: 'd3', name: '糖醋排骨', desc: '酸甜可口，小孩最爱', price: 0, emoji: '🍗' },
+      { id: 'd4', name: '清蒸鲈鱼', desc: '鲜嫩爽滑，原汁原味', price: 0, emoji: '🐟' },
+      { id: 'd5', name: '麻婆豆腐', desc: '麻辣鲜香，下饭神器', price: 0, emoji: '🌶️' },
+      { id: 'd6', name: '紫菜蛋花汤', desc: '清淡暖胃', price: 0, emoji: '🥣' },
+      { id: 'd7', name: '蛋炒饭', desc: '粒粒分明，家的味道', price: 0, emoji: '🍚' },
+      { id: 'd8', name: '手工水饺', desc: '妈妈现包的韭菜猪肉馅', price: 0, emoji: '🥟' }
+    ];
+
+    // 说明：price 全填 0 表示家庭点餐不标价，如果你想显示价格可以改成具体数字
+    // ==========================================
+
+    let cart = new Map();
+    let feedbackTimer = null;
+
+    const menuGrid = document.getElementById('menuGrid');
+    const cartItemsEl = document.getElementById('cartItems');
+    const cartCountEl = document.getElementById('cartCount');
+    const cartTotalEl = document.getElementById('cartTotal');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    const clearCartBtn = document.getElementById('clearCartBtn');
+    const feedbackEl = document.getElementById('feedback');
+    const customerNameEl = document.getElementById('customerName');
+    const customerNoteEl = document.getElementById('customerNote');
+
+    function formatPrice(p) {
+      return Number.isInteger(p) ? p.toString() : p.toFixed(2);
+    }
+
+    function calculateTotal() {
+      let total = 0;
+      for (let item of cart.values()) total += item.price * item.quantity;
+      return total;
+    }
+
+    function updateCartUI() {
+      let totalItems = 0;
+      for (let item of cart.values()) totalItems += item.quantity;
+      cartCountEl.textContent = totalItems;
+      const total = calculateTotal();
+      // 如果所有菜品都是0元，就显示"家庭价"而不是 ¥0
+      const hasPrice = Array.from(cart.values()).some(i => i.price > 0);
+      cartTotalEl.textContent = hasPrice ? `¥${formatPrice(total)}` : '家庭价 ❤️';
+      checkoutBtn.disabled = (totalItems === 0);
+    }
+
+    function renderMenu() {
+      menuGrid.innerHTML = MENU.map(item => `
+        <div class="menu-item" data-id="${item.id}">
+          <div class="item-emoji">${item.emoji}</div>
+          <div class="item-name">${item.name}</div>
+          <div class="item-desc">${item.desc}</div>
+          <div class="item-footer">
+            <span class="item-price">${item.price > 0 ? '¥' + formatPrice(item.price) : '❤️'}</span>
+            <button class="add-btn" data-id="${item.id}">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.add-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          addToCart(btn.dataset.id);
+        });
+      });
+      document.querySelectorAll('.menu-item').forEach(el => {
+        el.addEventListener('click', e => {
+          if (e.target.closest('.add-btn')) return;
+          addToCart(el.dataset.id);
+        });
+      });
+    }
+
+    function addToCart(id) {
+      const menuItem = MENU.find(m => m.id === id);
+      if (!menuItem) return;
+      if (cart.has(id)) {
+        cart.get(id).quantity += 1;
+      } else {
+        cart.set(id, {
+          id: menuItem.id,
+          name: menuItem.name,
+          price: menuItem.price,
+          emoji: menuItem.emoji,
+          quantity: 1
+        });
+      }
+      renderCartItems();
+      updateCartUI();
+    }
+
+    function updateQty(id, delta) {
+      if (!cart.has(id)) return;
+      const item = cart.get(id);
+      const newQty = item.quantity + delta;
+      if (newQty <= 0) cart.delete(id);
+      else item.quantity = newQty;
+      renderCartItems();
+      updateCartUI();
+    }
+
+    function removeItem(id) {
+      cart.delete(id);
+      renderCartItems();
+      updateCartUI();
+    }
+
+    function renderCartItems() {
+      if (cart.size === 0) {
+        cartItemsEl.innerHTML = '<div class="empty-cart">还没有点菜哦～</div>';
+        return;
+      }
+      const items = Array.from(cart.values());
+      cartItemsEl.innerHTML = items.map(item => `
+        <div class="cart-item">
+          <div class="cart-item-info">
+            <div class="cart-item-name">${item.emoji} ${item.name}</div>
+            <div class="cart-item-price">${item.price > 0 ? '¥' + formatPrice(item.price) : '家庭价'}</div>
+          </div>
+          <div class="cart-controls">
+            <button class="qty-btn" data-action="dec" data-id="${item.id}">−</button>
+            <span class="qty-num">${item.quantity}</span>
+            <button class="qty-btn" data-action="inc" data-id="${item.id}">+</button>
+            <button class="remove-btn" data-action="rm" data-id="${item.id}">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+
+      cartItemsEl.querySelectorAll('.qty-btn, .remove-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const { action, id } = btn.dataset;
+          if (action === 'inc') updateQty(id, 1);
+          else if (action === 'dec') updateQty(id, -1);
+          else if (action === 'rm') removeItem(id);
+        });
+      });
+    }
+
+    function showFeedback(msg, type) {
+      feedbackEl.textContent = msg;
+      feedbackEl.className = 'feedback ' + type;
+      if (feedbackTimer) clearTimeout(feedbackTimer);
+      feedbackTimer = setTimeout(() => {
+        feedbackEl.className = 'feedback';
+        feedbackTimer = null;
+      }, 6000);
+    }
+
+    async function checkout() {
+      if (cart.size === 0) return;
+
+      const customerName = customerNameEl.value.trim() || '家人';
+      const customerNote = customerNoteEl.value.trim();
+      const items = Array.from(cart.values()).map(i => ({
+        name: i.name,
+        quantity: i.quantity,
+        price: i.price
+      }));
+
+      // 构建订单文本（发给爸爸）
+      let orderText = `【新点单】来自：${customerName}\n`;
+      orderText += '────────────\n';
+      items.forEach(i => {
+        orderText += `${i.name} × ${i.quantity}\n`;
+      });
+      if (customerNote) {
+        orderText += '────────────\n';
+        orderText += `备注：${customerNote}\n`;
+      }
+      orderText += `\n时间：${new Date().toLocaleString('zh-CN')}`;
+
+      // 按钮进入加载态
+      checkoutBtn.disabled = true;
+      checkoutBtn.innerHTML = '<span class="loading"></span>正在通知爸爸...';
+      feedbackEl.className = 'feedback';
+
+      try {
+        const res = await fetch(CONFIG.API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customer: customerName,
+            note: customerNote,
+            items,
+            orderText,
+            timestamp: new Date().toISOString()
+          })
+        });
+
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json().catch(() => ({}));
+        if (data.success === false) throw new Error(data.error || '发送失败');
+
+        // 成功
+        cart.clear();
+        renderCartItems();
+        updateCartUI();
+        customerNameEl.value = '';
+        customerNoteEl.value = '';
+        showFeedback('✅ 点单成功！爸爸已收到通知 🎉', 'success');
+      } catch (err) {
+        console.error(err);
+        showFeedback('❌ 发送失败：' + err.message + '（请检查网络或联系管理员）', 'error');
+      } finally {
+        checkoutBtn.disabled = cart.size === 0;
+        checkoutBtn.textContent = '下单，通知爸爸';
+      }
+    }
+
+    clearCartBtn.addEventListener('click', () => {
+      cart.clear();
+      renderCartItems();
+      updateCartUI();
+    });
+    checkoutBtn.addEventListener('click', checkout);
+
+    // 初始化
+    renderMenu();
+    renderCartItems();
+    updateCartUI();
+  </script>
+</body>
+</html>
