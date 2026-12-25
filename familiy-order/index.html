@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>爸妈的拿手菜 · 在线点单</title>
+  <title>黄戎记私厨 · 在线点单</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
     body {
@@ -313,8 +313,8 @@
 <body>
   <div class="container">
     <header>
-      <h1><span class="emoji">🍲</span> 爸妈的拿手菜</h1>
-      <div class="subhead">点好菜，爸爸马上收到通知 👨‍🍳</div>
+      <h1><span class="emoji">🍲</span> 拿手菜</h1>
+      <div class="subhead">做完你的做你的 👨‍🍳</div>
     </header>
 
     <div class="order-layout">
@@ -339,7 +339,7 @@
         </div>
 
         <div class="customer-info">
-          <label for="customerName">你的称呼（方便爸爸认出来）</label>
+          <label for="customerName">你的称呼</label>
           <input type="text" id="customerName" placeholder="比如：小明、女儿、老张...">
           <label for="customerNote" style="margin-top:0.7rem;">备注（选填）</label>
           <textarea id="customerNote" rows="2" placeholder="比如：少放辣、晚上6点吃、米饭多来点..."></textarea>
@@ -569,7 +569,7 @@ const CONFIG = {
         showFeedback('❌ 发送失败：' + err.message + '（请检查网络或联系管理员）', 'error');
       } finally {
         checkoutBtn.disabled = cart.size === 0;
-        checkoutBtn.textContent = '下单，通知爸爸';
+        checkoutBtn.textContent = '下单，通知大厨';
       }
     }
 
