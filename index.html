@@ -362,8 +362,8 @@ const CONFIG = {
 
     // ========== 菜品数据：修改成爸妈的拿手菜 ==========
     const MENU = [
-      { id: 'd1', name: '红烧肉', desc: '爸爸的招牌，肥而不腻', price: 0, emoji: '🍖' },
-      { id: 'd2', name: '番茄炒蛋', desc: '妈妈的经典家常菜', price: 0, emoji: '🍳' },
+      { id: 'd1', name: '拌明太鱼丝', desc: '朝鲜族风味', price: 0, image: 'images/mingtaiyu.jpg' },
+      { id: 'd2', name: '肉丝拌苦苣', desc: '经典家常菜', price: 0, image: 'images/rousikuju.jpg' },
       { id: 'd3', name: '糖醋排骨', desc: '酸甜可口，小孩最爱', price: 0, emoji: '🍗' },
       { id: 'd4', name: '清蒸鲈鱼', desc: '鲜嫩爽滑，原汁原味', price: 0, emoji: '🐟' },
       { id: 'd5', name: '麻婆豆腐', desc: '麻辣鲜香，下饭神器', price: 0, emoji: '🌶️' },
@@ -436,23 +436,22 @@ const CONFIG = {
       });
     }
 
-    function addToCart(id) {
-      const menuItem = MENU.find(m => m.id === id);
-      if (!menuItem) return;
-      if (cart.has(id)) {
-        cart.get(id).quantity += 1;
-      } else {
-        cart.set(id, {
-          id: menuItem.id,
-          name: menuItem.name,
-          price: menuItem.price,
-          emoji: menuItem.emoji,
-          quantity: 1
-        });
-      }
-      renderCartItems();
-      updateCartUI();
-    }
+function addToCart(id) {
+  const menuItem = MENU.find(m => m.id === id);
+  if (!menuItem) return;
+  if (cart.has(id)) {
+    cart.get(id).quantity += 1;
+  } else {
+    cart.set(id, {
+      id: menuItem.id,
+      name: menuItem.name,
+      price: menuItem.price,
+      quantity: 1
+    });
+  }
+  renderCartItems();
+  updateCartUI();
+}
 
     function updateQty(id, delta) {
       if (!cart.has(id)) return;
@@ -470,37 +469,37 @@ const CONFIG = {
       updateCartUI();
     }
 
-    function renderCartItems() {
-      if (cart.size === 0) {
-        cartItemsEl.innerHTML = '<div class="empty-cart">还没有点菜哦～</div>';
-        return;
-      }
-      const items = Array.from(cart.values());
-      cartItemsEl.innerHTML = items.map(item => `
-        <div class="cart-item">
-          <div class="cart-item-info">
-            <div class="cart-item-name">${item.emoji} ${item.name}</div>
-            <div class="cart-item-price">${item.price > 0 ? '¥' + formatPrice(item.price) : '家庭价'}</div>
-          </div>
-          <div class="cart-controls">
-            <button class="qty-btn" data-action="dec" data-id="${item.id}">−</button>
-            <span class="qty-num">${item.quantity}</span>
-            <button class="qty-btn" data-action="inc" data-id="${item.id}">+</button>
-            <button class="remove-btn" data-action="rm" data-id="${item.id}">🗑️</button>
-          </div>
-        </div>
-      `).join('');
+   function renderCartItems() {
+  if (cart.size === 0) {
+    cartItemsEl.innerHTML = '<div class="empty-cart">还没有点菜哦～</div>';
+    return;
+  }
+  const items = Array.from(cart.values());
+  cartItemsEl.innerHTML = items.map(item => `
+    <div class="cart-item">
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-price">${item.price > 0 ? '¥' + formatPrice(item.price) : '家庭价'}</div>
+      </div>
+      <div class="cart-controls">
+        <button class="qty-btn" data-action="dec" data-id="${item.id}">−</button>
+        <span class="qty-num">${item.quantity}</span>
+        <button class="qty-btn" data-action="inc" data-id="${item.id}">+</button>
+        <button class="remove-btn" data-action="rm" data-id="${item.id}">🗑️</button>
+      </div>
+    </div>
+  `).join('');
 
-      cartItemsEl.querySelectorAll('.qty-btn, .remove-btn').forEach(btn => {
-        btn.addEventListener('click', e => {
-          e.stopPropagation();
-          const { action, id } = btn.dataset;
-          if (action === 'inc') updateQty(id, 1);
-          else if (action === 'dec') updateQty(id, -1);
-          else if (action === 'rm') removeItem(id);
-        });
-      });
-    }
+  cartItemsEl.querySelectorAll('.qty-btn, .remove-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const { action, id } = btn.dataset;
+      if (action === 'inc') updateQty(id, 1);
+      else if (action === 'dec') updateQty(id, -1);
+      else if (action === 'rm') removeItem(id);
+    });
+  });
+}
 
     function showFeedback(msg, type) {
       feedbackEl.textContent = msg;
